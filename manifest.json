@@ -1,0 +1,84 @@
+{
+  "id": "/Puzzles/",
+  "name": "Puzzles",
+  "short_name": "Puzzles",
+  "description": "Sudoku, Cryptogram, Word and Nonogram, with one shared daily streak. Offline and auto-saving.",
+  "start_url": "/Puzzles/",
+  "scope": "/Puzzles/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/Puzzles/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Puzzles/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Puzzles/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/Puzzles/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Sudoku",
+      "short_name": "Sudoku",
+      "url": "/Puzzles/?action=sudoku",
+      "icons": [
+        {
+          "src": "/Puzzles/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Cryptogram",
+      "short_name": "Cryptogram",
+      "url": "/Puzzles/?action=crypto",
+      "icons": [
+        {
+          "src": "/Puzzles/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Word",
+      "short_name": "Word",
+      "url": "/Puzzles/?action=word",
+      "icons": [
+        {
+          "src": "/Puzzles/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Daily puzzles",
+      "short_name": "Daily",
+      "url": "/Puzzles/?action=daily",
+      "icons": [
+        {
+          "src": "/Puzzles/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
