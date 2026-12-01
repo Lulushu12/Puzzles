@@ -2,7 +2,7 @@
   "id": "/life-architecture/games/",
   "name": "Games",
   "short_name": "Games",
-  "description": "Chess clock, Sudoku, Cryptogram, Word and Nonogram. Offline and auto-saving.",
+  "description": "Sudoku, Cryptogram, Word and Nonogram, with one shared daily streak. Offline and auto-saving.",
   "start_url": "/life-architecture/games/",
   "scope": "/life-architecture/games/",
   "display": "standalone",
@@ -36,17 +36,6 @@
     }
   ],
   "shortcuts": [
-    {
-      "name": "Chess Clock",
-      "short_name": "Clock",
-      "url": "/life-architecture/games/?action=chess",
-      "icons": [
-        {
-          "src": "/life-architecture/games/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
     {
       "name": "Sudoku",
       "short_name": "Sudoku",

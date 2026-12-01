@@ -6,8 +6,6 @@
   --accent-ink: #1c0733;
   --accent-soft: rgba(168, 85, 247, 0.35);
   --accent-faint: rgba(168, 85, 247, 0.14);
-  --low: #f59e0b;
-  --low-ink: #2a1a02;
 }
 
 html,
@@ -41,28 +39,12 @@ body {
   color: var(--accent);
 }
 
-.bigbtn.start {
-  margin-top: 18px;
-}
 .newrow {
   display: flex;
   gap: 10px;
 }
 .newrow .bigbtn {
   flex: 1;
-}
-.flabel-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.chip.fav-remove {
-  border-color: var(--danger);
-  color: var(--danger);
-}
-.setup-actions {
-  display: flex;
-  justify-content: center;
 }
 
 /* ---- home ---- */
@@ -285,171 +267,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* =====================================================================
-   Chess clock: full-viewport layout outside the .page column
-   ===================================================================== */
-.chessclock {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  z-index: 20;
-  overscroll-behavior: none;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-.cc-zone {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface);
-  color: var(--text);
-  touch-action: none;
-  overflow: hidden;
-  transition: background 0.15s, color 0.15s;
-}
-.cc-zone.top {
-  padding-top: env(safe-area-inset-top);
-}
-.cc-zone.bottom {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.cc-face {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-}
-.cc-zone.top .cc-face {
-  transform: rotate(180deg);
-}
-.cc-time {
-  font-size: clamp(52px, 17vw, 130px);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 1px;
-  line-height: 1;
-}
-.cc-meta {
-  display: flex;
-  gap: 14px;
-  font-size: 14px;
-  font-weight: 600;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-.cc-zone.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.cc-zone.waiting {
-  background: var(--surface2);
-  box-shadow: inset 0 0 0 3px var(--accent);
-}
-.cc-zone.low {
-  color: var(--low);
-}
-.cc-zone.active.low {
-  background: var(--low);
-  color: var(--low-ink);
-}
-.cc-zone.pulse .cc-time {
-  animation: cc-pulse 1s ease-in-out infinite;
-}
-@keyframes cc-pulse {
-  50% {
-    opacity: 0.55;
-  }
-}
-.cc-zone.flagged {
-  background: var(--danger);
-  color: #2a0505;
-}
-.cc-mid {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface2);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-}
-.cc-strip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-}
-.cc-strip-top {
-  transform: rotate(180deg);
-  border-bottom: 1px solid var(--border);
-}
-.cc-btn {
-  flex: none;
-}
-.cc-label {
-  flex: 1;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-}
-.cc-count {
-  color: var(--muted);
-  font-size: 13px;
-  min-width: var(--tap);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (orientation: landscape) {
-  .chessclock {
-    flex-direction: row;
-  }
-  .cc-zone.top,
-  .cc-zone.bottom {
-    padding: 0;
-  }
-  .cc-zone.top .cc-face {
-    transform: rotate(90deg);
-  }
-  .cc-zone.bottom .cc-face {
-    transform: rotate(-90deg);
-  }
-  .cc-time {
-    font-size: clamp(40px, min(17vh, 9vw), 120px);
-  }
-  .cc-mid {
-    flex-direction: row;
-    border: none;
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  }
-  .cc-strip {
-    flex-direction: column;
-    justify-content: center;
-    padding: 8px 6px;
-  }
-  .cc-strip-top {
-    display: none;
-  }
-  .cc-label {
-    flex: none;
-    writing-mode: vertical-rl;
-    padding: 6px 0;
-  }
 }
 
 /* =====================================================================

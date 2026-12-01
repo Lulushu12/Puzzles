@@ -5,7 +5,7 @@ import { elapsedOf, fmtElapsed, fmtSeconds } from "./timing.js";
 import { summarize } from "./stats.js";
 import { DAILY_GAMES, DAILY_SUDOKU_DIFFICULTY, dailyStreak, dayProgress, gamesOn, lastDays } from "./daily.js";
 import { MAX_GUESSES } from "./word.js";
-import { ClockIcon, CryptoIcon, GAME_ICONS, GearIcon, NonogramIcon, SudokuIcon, WordIcon } from "./Icons.jsx";
+import { CryptoIcon, GAME_ICONS, GearIcon, NonogramIcon, SudokuIcon, WordIcon } from "./Icons.jsx";
 
 function GameCard({ Icon, title, subtitle, lines, resume, onClick }) {
   return (
@@ -123,13 +123,7 @@ function DailyRow({ daily, today, started, onDaily }) {
   );
 }
 
-export default function Home({ store, today, puzzles, wordSummary, onChess, onSudoku, onCrypto, onWord, onNono, onDaily, onSettings }) {
-  const chess = store.chess;
-  const chessActive = !!chess && chess.started && chess.flagged == null;
-  const chessSub = chess
-    ? `${chess.presetLabel} · ${chess.flagged != null ? "flag fallen" : chess.started ? "in progress" : "not started"}`
-    : "Presets, favourites, increment, Bronstein and delay";
-
+export default function Home({ store, today, puzzles, wordSummary, onSudoku, onCrypto, onWord, onNono, onDaily, onSettings }) {
   const sudoku = store.sudoku;
   const sudokuActive = !!sudoku && !sudoku.solved;
   const sudokuSub = sudoku
@@ -152,10 +146,9 @@ export default function Home({ store, today, puzzles, wordSummary, onChess, onSu
   const nonoSub = nonoActive ? `Practice · ${fmtElapsed(elapsedOf(nono))}` : "10 by 10 picture logic puzzles";
 
   const lines = useMemo(() => {
-    const { chess: cs, sudoku: ss, crypto: cr, word: ws, nono: ns } = store.stats;
+    const { sudoku: ss, crypto: cr, word: ws, nono: ns } = store.stats;
     const lastNono = ns[ns.length - 1];
     const nonoAll = summarize(ns, () => "all").all;
-    const lastChess = cs[cs.length - 1];
     const lastSudoku = ss[ss.length - 1];
     const lastCrypto = cr[cr.length - 1];
 
@@ -164,15 +157,8 @@ export default function Home({ store, today, puzzles, wordSummary, onChess, onSu
       .filter((k) => byTier[k])
       .map((k) => `${DIFFICULTIES[k].label} ${fmtSeconds(byTier[k].best)}`);
     const cryptoAll = summarize(cr, () => "all").all;
-    const controls = {};
-    for (const r of cs) controls[r.control] = (controls[r.control] || 0) + 1;
-    const fav = Object.entries(controls).sort((a, b) => b[1] - a[1])[0];
 
     return {
-      chess: [
-        lastChess && `Last: ${lastChess.control}, ${lastChess.moves} moves, ${String(lastChess.result).toLowerCase()}`,
-        cs.length > 0 && `${cs.length} ${cs.length === 1 ? "game" : "games"} · most played ${fav[0]}`,
-      ],
       sudoku: [
         lastSudoku &&
           `Last: ${DIFFICULTIES[lastSudoku.difficulty]?.label || ""}${lastSudoku.daily ? " daily" : ""} in ${fmtSeconds(lastSudoku.seconds)}`,
@@ -218,7 +204,6 @@ export default function Home({ store, today, puzzles, wordSummary, onChess, onSu
 
       <DailyRow daily={store.daily} today={today} started={started} onDaily={onDaily} />
 
-      <GameCard Icon={ClockIcon} title="Chess Clock" subtitle={chessSub} lines={lines.chess} resume={chessActive} onClick={onChess} />
       <GameCard Icon={SudokuIcon} title="Sudoku" subtitle={sudokuSub} lines={lines.sudoku} resume={sudokuActive} onClick={onSudoku} />
       <GameCard Icon={CryptoIcon} title="Cryptogram" subtitle={cryptoSub} lines={lines.crypto} resume={cryptoActive} onClick={onCrypto} />
       <GameCard Icon={WordIcon} title="Word" subtitle={wordSub} lines={lines.word} resume={wordActive} onClick={onWord} />

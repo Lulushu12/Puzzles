@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { IconButton, SettingRow, Toggle } from "@shared/ui.jsx";
 import { BackupPanel } from "@shared/BackupPanel.jsx";
-import { STORE_KEY, SUDOKU_CHECKS, TENTHS_OPTIONS, validateBackup } from "./storage.js";
+import { STORE_KEY, SUDOKU_CHECKS, validateBackup } from "./storage.js";
 
 const CHECK_LABELS = { conflicts: "Conflicts", mistakes: "Mistakes", both: "Both", off: "Off" };
 const CHECK_HINTS = {
@@ -65,34 +65,21 @@ export default function Settings({ store, settings, onSettings, onRestore, onHom
         </IconButton>
         <div>
           <div className="tb-title">Settings</div>
-          <div className="tb-sub">Applies to every game on this device</div>
+          <div className="tb-sub">Applies to every puzzle on this device</div>
         </div>
       </div>
 
       <h2>Feedback</h2>
       <div className="card">
-        <SettingRow label="Sound" hint="Clock clicks, low-time beeps and puzzle results">
+        <SettingRow label="Sound" hint="Puzzle results">
           <Toggle label="Sound" checked={settings.sound} onChange={set("sound")} />
         </SettingRow>
-        <SettingRow label="Haptics" hint="Vibration on taps, mistakes and flags">
+        <SettingRow label="Haptics" hint="Vibration on taps, mistakes and solves">
           <Toggle label="Haptics" checked={settings.haptics} onChange={set("haptics")} />
         </SettingRow>
-        <SettingRow label="Keep screen on" hint="While a clock runs or a puzzle is open">
+        <SettingRow label="Keep screen on" hint="While a puzzle is open">
           <Toggle label="Keep screen on" checked={settings.keepAwake} onChange={set("keepAwake")} />
         </SettingRow>
-      </div>
-
-      <h2>Chess clock</h2>
-      <div className="card">
-        <div className="field">
-          <span className="flabel">Show tenths of a second below</span>
-          <Chips
-            label="Tenths threshold"
-            value={settings.tenthsSec}
-            onChange={set("tenthsSec")}
-            options={TENTHS_OPTIONS.map((n) => [n, n === 0 ? "Never" : `${n}s`])}
-          />
-        </div>
       </div>
 
       <h2>Sudoku</h2>

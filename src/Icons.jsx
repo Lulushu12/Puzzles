@@ -8,17 +8,6 @@ const base = {
   "aria-hidden": true,
 };
 
-export function ClockIcon({ size = 26 }) {
-  return (
-    <svg {...base} width={size} height={size}>
-      <rect x="2" y="7.5" width="20" height="13" rx="3" />
-      <circle cx="8" cy="14" r="3.6" />
-      <circle cx="16" cy="14" r="3.6" />
-      <path d="M8 14v-2.2M16 14l1.6-1.1M6 7.5V5.2h4v2.3M14.5 7.5V6h3v1.5" />
-    </svg>
-  );
-}
-
 export function SudokuIcon({ size = 26 }) {
   return (
     <svg {...base} width={size} height={size}>

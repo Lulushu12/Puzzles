@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { Capacitor } from "@capacitor/core";
 import { addDays, usePersistentStore, useVisibleDate } from "@shared/store.js";
 import { useHistoryNav } from "@shared/useHistoryNav.js";
 import { useWakeLock } from "@shared/useWakeLock.js";
@@ -9,8 +8,6 @@ import { emitEvent } from "@shared/bridge.js";
 import { audio } from "@shared/audio.js";
 import { gamesStore, hydrate, STORE_KEY } from "./storage.js";
 import Home from "./Home.jsx";
-import ChessSetup from "./ChessSetup.jsx";
-import ChessClock from "./ChessClock.jsx";
 import Sudoku, { SudokuSetup, DailySudokuLoader, freshSudoku } from "./Sudoku.jsx";
 import CryptogramList from "./CryptogramList.jsx";
 import CryptogramPlay from "./CryptogramPlay.jsx";
@@ -24,7 +21,6 @@ import { PUZZLES } from "./cryptogramPuzzles.js";
 import { randomDerangement } from "./cryptogram.js";
 import { DIFFICULTIES } from "./sudokuGen.js";
 import { requestPuzzle, whenIdle } from "./sudokuClient.js";
-import { freshClock, isRunning, resetClock, sameControl, totalMoves } from "./chessClock.js";
 import {
   DAILY_SUDOKU_DIFFICULTY,
   dailyCryptoId,
@@ -38,6 +34,7 @@ import { pushStat } from "./stats.js";
 import { useFocused, usePageVisible } from "./timing.js";
 
 const HOME = { screen: "home" };
+const SCREENS = new Set(["home", "sudoku", "crypto-list", "crypto-play", "word", "nono", "settings"]);
 const emitted = new Set();
 let historySeeded = false;
 
@@ -58,10 +55,6 @@ function cryptoEntry(perm) {
   };
 }
 
-function chessStat(game, result) {
-  return { control: game.presetLabel, result, moves: totalMoves(game) };
-}
-
 export default function App() {
   const toast = useToast();
   const [confirm, confirmSheet] = useConfirm();
@@ -70,7 +63,6 @@ export default function App() {
   const today = useVisibleDate();
   const visible = usePageVisible();
   const focused = useFocused();
-  const native = useMemo(() => Capacitor.isNativePlatform(), []);
 
   useEffect(() => {
     registerSw({
@@ -175,8 +167,7 @@ export default function App() {
     if (action) {
       const url = window.location.pathname + window.location.hash;
       window.history.replaceState({ view: HOME }, "", url);
-      if (action === "chess") nav({ screen: "chess" });
-      else if (action === "sudoku") nav({ screen: "sudoku" });
+      if (action === "sudoku") nav({ screen: "sudoku" });
       else if (action === "crypto") nav({ screen: "crypto-list" });
       else if (action === "word") openWord(null);
       else if (action === "nono") openNono(null);
@@ -191,13 +182,16 @@ export default function App() {
       return;
     }
     if (view.screen === "home") return;
+    // A view saved by an older version can name a screen that no longer
+    // exists (the chess clock moved to the Chess app); start from home then.
+    if (!SCREENS.has(view.screen)) {
+      replace(HOME);
+      return;
+    }
     const current = view;
     window.history.replaceState({ view: HOME }, "");
     if (current.screen === "crypto-play" && !isDailyCryptoId(current.id)) {
       window.history.pushState({ view: { screen: "crypto-list" } }, "");
-    }
-    if (current.screen === "chess-setup") {
-      window.history.pushState({ view: { screen: "chess" } }, "");
     }
     window.history.pushState({ view: current }, "");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -219,9 +213,6 @@ export default function App() {
     for (const slot of ["daily", "practice"]) {
       const n = store.nono[slot];
       if (n?.solved && !n.recorded) jobs.push({ kind: "nono", slot, key: `n:${slot}:${n.createdAt}`, n });
-    }
-    if (store.chess && store.chess.flagged != null && !store.chess.recorded) {
-      jobs.push({ kind: "chess", key: `h:${store.chess.createdAt}:${store.chess.updatedAt}` });
     }
     if (!jobs.length) return;
 
@@ -335,14 +326,6 @@ export default function App() {
           next.daily = { ...next.daily, [w.daily]: entry };
         }
       }
-      const c = next.chess;
-      if (c && c.flagged != null && !c.recorded) {
-        next = {
-          ...next,
-          chess: { ...c, recorded: true },
-          stats: pushStat(next.stats, "chess", chessStat(c, c.flagged === 0 ? "Top flagged" : "Bottom flagged")),
-        };
-      }
       return next;
     });
   }, [store, setStore, focused]);
@@ -361,97 +344,7 @@ export default function App() {
     });
   }, [store.sudokuNext, setStore]);
 
-  const updateChess = useCallback(
-    (fn) =>
-      setStore((s) => {
-        if (!s.chess) return s;
-        const next = fn(s.chess);
-        return next === s.chess ? s : { ...s, chess: { ...next, updatedAt: Date.now() } };
-      }),
-    [setStore]
-  );
-
-  const updateChessPrefs = useCallback(
-    (fn) =>
-      setStore((s) => {
-        const { sound, vibrate, tenthsSec, ...prefs } = fn({
-          ...s.chessPrefs,
-          sound: s.settings.sound,
-          vibrate: s.settings.haptics,
-          tenthsSec: s.settings.tenthsSec,
-        });
-        return {
-          ...s,
-          chessPrefs: { ...prefs, sound, vibrate },
-          settings: { ...s.settings, sound, haptics: vibrate, tenthsSec },
-        };
-      }),
-    [setStore]
-  );
-
-  const updateSettings = useCallback(
-    (fn) =>
-      setStore((s) => {
-        const settings = fn(s.settings);
-        return {
-          ...s,
-          settings,
-          chessPrefs: { ...s.chessPrefs, sound: settings.sound, vibrate: settings.haptics },
-        };
-      }),
-    [setStore]
-  );
-
-  const clockPrefs = useMemo(
-    () => ({
-      ...store.chessPrefs,
-      sound: store.settings.sound,
-      vibrate: store.settings.haptics,
-      tenthsSec: store.settings.tenthsSec,
-    }),
-    [store.chessPrefs, store.settings]
-  );
-
-  const stopChess = useCallback(
-    (s) => {
-      const c = s.chess;
-      if (!c || c.recorded || !c.started || totalMoves(c) === 0) return s.stats;
-      return pushStat(s.stats, "chess", chessStat(c, "Stopped"));
-    },
-    []
-  );
-
-  const resetChess = useCallback(
-    () => setStore((s) => (s.chess ? { ...s, stats: stopChess(s), chess: resetClock(s.chess) } : s)),
-    [setStore, stopChess]
-  );
-
-  const startChess = useCallback(
-    async (control, { custom, fromClock }) => {
-      const cur = store.chess;
-      if (cur && cur.started && cur.flagged == null) {
-        const ok = await confirm({
-          title: "Start a new clock?",
-          message: "The current clock will be discarded.",
-          confirmLabel: "New clock",
-          danger: true,
-        });
-        if (!ok) return;
-      }
-      setStore((s) => ({
-        ...s,
-        stats: stopChess(s),
-        chess: freshClock(control),
-        chessPrefs: {
-          ...s.chessPrefs,
-          last: control,
-          lastCustom: custom ? control : s.chessPrefs.lastCustom,
-        },
-      }));
-      if (fromClock) back();
-    },
-    [store.chess, confirm, setStore, stopChess, back]
-  );
+  const updateSettings = useCallback((fn) => setStore((s) => ({ ...s, settings: fn(s.settings) })), [setStore]);
 
   const sudokuSlot = view.screen === "sudoku" && view.daily ? "dailySudoku" : "sudoku";
   const updateSudoku = useCallback(
@@ -599,11 +492,9 @@ export default function App() {
     [store.stats.word, store.daily, today]
   );
 
-  const chessGame = store.chess;
   const sudokuGame = store[sudokuSlot];
   const cryptoProgress = view.screen === "crypto-play" ? store.crypto.progress[view.id] : null;
   const wake =
-    (view.screen === "chess" && isRunning(chessGame)) ||
     (view.screen === "sudoku" && !!sudokuGame && !sudokuGame.solved && !sudokuGame.paused) ||
     (view.screen === "crypto-play" && !!cryptoProgress && !cryptoProgress.solved) ||
     (view.screen === "word" && wordReady && wordGame.status === "playing") ||
@@ -623,33 +514,7 @@ export default function App() {
 
   let screen = null;
 
-  if (view.screen === "chess" || view.screen === "chess-setup") {
-    const fromClock = view.screen === "chess-setup";
-    if (!chessGame || fromClock) {
-      screen = (
-        <ChessSetup
-          prefs={clockPrefs}
-          native={native}
-          onPrefs={updateChessPrefs}
-          onStart={(control, opts) => startChess(control, { ...opts, fromClock: fromClock && !!chessGame })}
-          onCancel={back}
-          isFavourite={(c) => store.chessPrefs.favourites.some((f) => sameControl(f, c))}
-        />
-      );
-    } else {
-      screen = (
-        <ChessClock
-          game={chessGame}
-          prefs={clockPrefs}
-          onChange={updateChess}
-          onReset={resetChess}
-          onSettings={() => nav({ screen: "chess-setup" })}
-          onHome={back}
-          confirm={confirm}
-        />
-      );
-    }
-  } else if (view.screen === "sudoku") {
+  if (view.screen === "sudoku") {
     if (view.daily) {
       const game = store.dailySudoku;
       screen =
@@ -766,7 +631,6 @@ export default function App() {
         store={store}
         today={today}
         puzzles={allPuzzles}
-        onChess={() => nav({ screen: "chess" })}
         onSudoku={() => nav({ screen: "sudoku" })}
         onCrypto={() => nav({ screen: "crypto-list" })}
         onWord={() => openWord(null)}
