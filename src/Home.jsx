@@ -193,7 +193,7 @@ export default function Home({ store, today, puzzles, wordSummary, onSudoku, onC
     <div className="page">
       <div className="home-head">
         <h1 className="apptitle">
-          <span>Games</span>
+          <span>Puzzles</span>
         </h1>
         {onSettings && (
           <IconButton label="Settings" onClick={onSettings}>

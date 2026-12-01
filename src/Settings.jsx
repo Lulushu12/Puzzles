@@ -134,7 +134,7 @@ export default function Settings({ store, settings, onSettings, onRestore, onHom
               />
             </div>
             <p className="hint small">
-              Games uses {fmtBytes(usage.games)}. All apps on this device use {fmtBytes(usage.total)} of about{" "}
+              Puzzles uses {fmtBytes(usage.games)}. All apps on this device use {fmtBytes(usage.total)} of about{" "}
               {fmtBytes(QUOTA)}.
             </p>
           </>

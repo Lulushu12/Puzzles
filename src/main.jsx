@@ -8,7 +8,7 @@ import "./styles.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <ErrorBoundary storageKey={STORE_KEY} appName="Games">
+    <ErrorBoundary storageKey={STORE_KEY} appName="Puzzles">
       <ToastProvider>
         <App />
       </ToastProvider>
